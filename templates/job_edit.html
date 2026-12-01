@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Edit Job — KaamSetu{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="auth-card" style="max-width:680px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-4);">
+        <h1 style="margin:0; font-size:1.55rem;">Edit Job Posting</h1>
+        <a href="{{ url_for('portal.dashboard') }}" class="btn btn-ghost btn-sm">Cancel</a>
+      </div>
+
+      <form method="post" action="{{ url_for('portal.edit_job', job_id=job.id) }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-field">
+          <label for="e_title">Job Title</label>
+          <input type="text" id="e_title" name="title" class="form-control" value="{{ job.title }}" required>
+        </div>
+
+        <div class="form-field">
+          <label for="e_skill">Primary Trade Category</label>
+          <select id="e_skill" name="skill_category" class="form-control">
+            {% for cat in skills %}
+              <option value="{{ cat.slug }}" {% if job.skill_category == cat.slug %}selected{% endif %}>{{ cat.en }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Required Skills (select all that apply)</label>
+          <div class="skill-chips">
+            {% for cat in skills %}
+            <label class="skill-chip">
+              <input type="checkbox" name="required_skills" value="{{ cat.slug }}" {% if cat.slug in selected_skills %}checked{% endif %}>
+              <span>{{ cat.en }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="e_loc">Work Location</label>
+          <input type="text" id="e_loc" name="location" class="form-control" value="{{ job.location }}" required>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3);">
+          <div class="form-field">
+            <label for="e_wage">Daily Wage (₹)</label>
+            <input type="number" id="e_wage" name="daily_wage" class="form-control" value="{{ job.daily_wage }}" min="250" max="10000" required>
+          </div>
+          <div class="form-field">
+            <label for="e_workers">Workers Needed</label>
+            <input type="number" id="e_workers" name="workers_needed" class="form-control" value="{{ job.workers_needed }}" min="1" max="100" required>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:var(--space-3);">
+          <div class="form-field">
+            <label for="e_dur">Duration</label>
+            <input type="text" id="e_dur" name="duration" class="form-control" value="{{ job.duration }}">
+          </div>
+          <div class="form-field">
+            <label for="e_date">Start Date</label>
+            <input type="text" id="e_date" name="work_date" class="form-control" value="{{ job.work_date }}">
+          </div>
+          <div class="form-field">
+            <label for="e_shift">Shift Timing</label>
+            <select id="e_shift" name="shift_timing" class="form-control">
+              {% for sh in shifts %}
+                <option value="{{ sh }}" {% if job.shift_timing == sh %}selected{% endif %}>{{ sh }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="e_desc">Job Description</label>
+          <textarea id="e_desc" name="description" class="form-control" required>{{ job.description }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Save Changes</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

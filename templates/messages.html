@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Messages — KaamSetu{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-4);">
+    <div>
+      <span class="badge badge-primary" style="margin-bottom:6px;">{{ application.status }}</span>
+      <h1>{{ application.job_title }}</h1>
+      <p>{{ application.job_location }} • ₹{{ application.daily_wage }}/day • {{ application.duration }}</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      {% if current_user.role == 'WORKER' %}
+        <a href="tel:{{ application.employer_mobile }}" class="btn btn-outline">Call {{ application.employer_name }}</a>
+      {% else %}
+        <a href="tel:{{ application.worker_mobile }}" class="btn btn-outline">Call {{ application.worker_name }}</a>
+      {% endif %}
+      <a href="{{ url_for('portal.dashboard') }}" class="btn btn-ghost">Back to Dashboard</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:var(--space-8);">
+  <div class="container">
+    <div class="panel-card" style="max-width:760px; margin:0 auto;">
+      <h2 style="margin-bottom:var(--space-4);">Direct Coordination Messages</h2>
+
+      <div class="chat-thread" style="margin-bottom:var(--space-4);">
+        {% if application.note %}
+          <div class="chat-bubble {% if current_user.id == application.worker_id %}mine{% endif %}">
+            <div class="chat-meta">{{ application.worker_name }} (Application Note)</div>
+            <div>{{ application.note }}</div>
+          </div>
+        {% endif %}
+
+        {% for msg in messages %}
+          <div class="chat-bubble {% if msg.sender_id == current_user.id %}mine{% endif %}">
+            <div class="chat-meta">{{ msg.sender_name }} ({{ msg.sender_role.title() }}) • {{ msg.created_at }}</div>
+            <div>{{ msg.body }}</div>
+          </div>
+        {% else %}
+          {% if not application.note %}
+            <p style="color:var(--color-text-muted); margin:0;">No messages yet. Share arrival timing, site landmark, or wage confirmation below.</p>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('portal.application_messages', app_id=application.id) }}" style="display:flex; gap:var(--space-3); flex-wrap:wrap;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="body" class="form-control" style="flex:1; min-width:220px;" placeholder="Type your message (e.g. Confirming 9 AM start tomorrow)" required>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

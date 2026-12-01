@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}KaamSetu — Local Job &amp; Skill Matching Portal{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="{{ url_for('portal.index') }}" class="brand" aria-label="KaamSetu Home">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 17h18"/>
+            <path d="M5 17V9a7 7 0 0 1 14 0v8"/>
+            <path d="M9 17v-4a3 3 0 0 1 6 0v4"/>
+            <circle cx="12" cy="5.5" r="1"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" data-i18n="brand_name">{{ t.brand_name }}</span>
+          <span class="brand-tagline" data-i18n="brand_tagline">{{ t.brand_tagline }}</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="{{ url_for('portal.index') }}" class="nav-link {% if request.endpoint == 'portal.index' %}active{% endif %}" data-i18n="nav_home">{{ t.nav_home }}</a>
+        <a href="{{ url_for('portal.find_jobs') }}" class="nav-link {% if request.endpoint == 'portal.find_jobs' %}active{% endif %}" data-i18n="nav_jobs">{{ t.nav_jobs }}</a>
+        <a href="{{ url_for('portal.find_workers') }}" class="nav-link {% if request.endpoint == 'portal.find_workers' %}active{% endif %}" data-i18n="nav_workers">{{ t.nav_workers }}</a>
+        <a href="{{ url_for('portal.about') }}" class="nav-link {% if request.endpoint == 'portal.about' %}active{% endif %}" data-i18n="nav_about">{{ t.nav_about }}</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="lang-toggle" data-lang-switch aria-label="Switch language between English and Kannada">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <span data-i18n="lang_label">{{ t.lang_label }}</span>
+        </button>
+
+        {% if current_user %}
+          <a href="{{ url_for('portal.payments') }}" class="btn btn-ghost btn-sm {% if request.endpoint == 'portal.payments' %}active{% endif %}" data-i18n="nav_payments">{{ t.nav_payments }}</a>
+          <a href="{{ url_for('portal.dashboard') }}" class="btn btn-outline btn-sm" data-i18n="nav_dashboard">{{ t.nav_dashboard }}</a>
+          <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-ghost btn-sm" data-i18n="nav_logout">{{ t.nav_logout }}</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-sm" data-i18n="nav_login">{{ t.nav_login }}</a>
+          <a href="{{ url_for('auth.register_choice') }}" class="btn btn-primary btn-sm" data-i18n="nav_register">{{ t.nav_register }}</a>
+        {% endif %}
+      </div>
+
+      <button type="button" id="mobileNavToggle" class="nav-toggle" aria-expanded="false" aria-label="Open menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer">
+      <div class="mobile-drawer-links">
+        <a href="{{ url_for('portal.index') }}" class="nav-link" data-i18n="nav_home">{{ t.nav_home }}</a>
+        <a href="{{ url_for('portal.find_jobs') }}" class="nav-link" data-i18n="nav_jobs">{{ t.nav_jobs }}</a>
+        <a href="{{ url_for('portal.find_workers') }}" class="nav-link" data-i18n="nav_workers">{{ t.nav_workers }}</a>
+        <a href="{{ url_for('portal.about') }}" class="nav-link" data-i18n="nav_about">{{ t.nav_about }}</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <button type="button" class="lang-toggle" data-lang-switch>
+          <span data-i18n="lang_label">{{ t.lang_label }}</span>
+        </button>
+        {% if current_user %}
+          <a href="{{ url_for('portal.payments') }}" class="btn btn-outline btn-sm" data-i18n="nav_payments">{{ t.nav_payments }}</a>
+          <a href="{{ url_for('portal.dashboard') }}" class="btn btn-primary btn-sm" data-i18n="nav_dashboard">{{ t.nav_dashboard }}</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline btn-sm" data-i18n="nav_logout">{{ t.nav_logout }}</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-sm" data-i18n="nav_login">{{ t.nav_login }}</a>
+          <a href="{{ url_for('auth.register_choice') }}" class="btn btn-primary btn-sm" data-i18n="nav_register">{{ t.nav_register }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-stack" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category if category in ['success', 'warning', 'error'] else 'success' }}">
+            <span>{{ message }}</span>
+            <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-name" data-i18n="brand_name">{{ t.brand_name }}</div>
+          <p data-i18n="footer_desc">{{ t.footer_desc }}</p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer_links_title">{{ t.footer_links_title }}</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('portal.index') }}" data-i18n="nav_home">{{ t.nav_home }}</a></li>
+            <li><a href="{{ url_for('portal.find_jobs') }}" data-i18n="nav_jobs">{{ t.nav_jobs }}</a></li>
+            <li><a href="{{ url_for('portal.find_workers') }}" data-i18n="nav_workers">{{ t.nav_workers }}</a></li>
+            <li><a href="{{ url_for('portal.about') }}" data-i18n="nav_about">{{ t.nav_about }}</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer_trades_title">{{ t.footer_trades_title }}</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('portal.find_jobs', skill='Construction & Masonry') }}">Construction &amp; Masonry</a></li>
+            <li><a href="{{ url_for('portal.find_jobs', skill='Plumbing') }}">Plumbing</a></li>
+            <li><a href="{{ url_for('portal.find_jobs', skill='Electrical') }}">Electrical</a></li>
+            <li><a href="{{ url_for('portal.find_jobs', skill='Painting') }}">Painting</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer_auth_title">{{ t.footer_auth_title }}</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('auth.register_worker') }}" data-i18n="hero_cta_worker_reg">{{ t.hero_cta_worker_reg }}</a></li>
+            <li><a href="{{ url_for('auth.register_employer') }}" data-i18n="hero_cta_emp_reg">{{ t.hero_cta_emp_reg }}</a></li>
+            <li><a href="{{ url_for('auth.login', role_tab='worker') }}">Worker Login</a></li>
+            <li><a href="{{ url_for('auth.login', role_tab='employer') }}">Employer Login</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footer_copy">{{ t.footer_copy }}</span>
+        <button type="button" class="lang-toggle" data-lang-switch style="background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.22);">
+          <span data-i18n="lang_label">{{ t.lang_label }}</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.KAAMSETU_I18N = {{ translations_json | tojson }};
+    window.KAAMSETU_LANG = {{ lang | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

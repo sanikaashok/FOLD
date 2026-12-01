@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Worker Registration — KaamSetu{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="auth-card">
+      <div class="auth-role-tabs">
+        <a href="{{ url_for('auth.register_worker') }}" class="auth-role-tab active" data-i18n="auth_worker_role">{{ t.auth_worker_role }}</a>
+        <a href="{{ url_for('auth.register_employer') }}" class="auth-role-tab" data-i18n="auth_employer_role">{{ t.auth_employer_role }}</a>
+      </div>
+
+      <h1 style="margin:0 0 0.35rem; font-size:1.55rem;" data-i18n="auth_reg_worker_title">{{ t.auth_reg_worker_title }}</h1>
+      <p style="margin:0 0 1.5rem; color:var(--color-text-secondary); font-size:0.94rem;" data-i18n="auth_reg_worker_sub">{{ t.auth_reg_worker_sub }}</p>
+
+      <form method="post" action="{{ url_for('auth.register_worker') }}" enctype="multipart/form-data" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-field">
+          <label for="full_name" data-i18n="auth_fullname">{{ t.auth_fullname }}</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" value="{{ form_data.full_name }}" placeholder="e.g. Ramesh Gowda" required>
+        </div>
+
+        <div class="form-field">
+          <label for="mobile" data-i18n="auth_mobile">{{ t.auth_mobile }}</label>
+          <input type="tel" id="mobile" name="mobile" class="form-control" value="{{ form_data.mobile }}" placeholder="10-digit mobile number" required>
+        </div>
+
+        <div class="form-field">
+          <label for="location" data-i18n="auth_location">{{ t.auth_location }}</label>
+          <input type="text" id="location" name="location" class="form-control" value="{{ form_data.location }}" placeholder="e.g. Jayanagar, Bengaluru" required>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:var(--space-3);">
+          <div class="form-field">
+            <label for="primary_skill" data-i18n="auth_skill">{{ t.auth_skill }}</label>
+            <select id="primary_skill" name="primary_skill" class="form-control">
+              {% for cat in skills %}
+                <option value="{{ cat.slug }}" {% if form_data.primary_skill == cat.slug %}selected{% endif %}>{{ cat.en }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="daily_wage" data-i18n="auth_wage">{{ t.auth_wage }}</label>
+            <input type="number" id="daily_wage" name="daily_wage" class="form-control" min="250" max="5000" value="{{ form_data.daily_wage }}">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="worker_password" data-i18n="auth_password">{{ t.auth_password }}</label>
+          <div class="password-wrap">
+            <input type="password" id="worker_password" name="password" class="form-control" placeholder="Minimum 6 characters" required>
+            <button type="button" class="password-toggle" data-toggle-password="worker_password">Show</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="confirm_password" data-i18n="auth_confirm_password">{{ t.auth_confirm_password }}</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
+        </div>
+
+        <div class="form-field">
+          <label for="profile_photo" data-i18n="auth_photo">{{ t.auth_photo }}</label>
+          <div class="photo-upload-box">
+            <div id="photoPreviewBox" class="photo-preview">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <input type="file" id="profile_photo" name="profile_photo" accept=".png,.jpg,.jpeg,.webp">
+              <div class="form-hint">PNG, JPG or WEBP up to 3 MB. Helps employers recognize you.</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-secondary btn-lg btn-block" data-i18n="auth_create_btn">{{ t.auth_create_btn }}</button>
+      </form>
+
+      <p style="margin:1.25rem 0 0; text-align:center; font-size:0.9rem; color:var(--color-text-secondary);">
+        <span data-i18n="auth_have_account">{{ t.auth_have_account }}</span>
+        <a href="{{ url_for('auth.login', role_tab='worker') }}" style="color:var(--color-primary); font-weight:700;" data-i18n="nav_login">{{ t.nav_login }}</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

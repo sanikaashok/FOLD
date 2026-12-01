@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Login — KaamSetu{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="auth-card">
+      <h1 style="margin:0 0 0.35rem; font-size:1.6rem;" data-i18n="auth_login_title">{{ t.auth_login_title }}</h1>
+      <p style="margin:0 0 1.5rem; color:var(--color-text-secondary); font-size:0.95rem;" data-i18n="auth_login_sub">{{ t.auth_login_sub }}</p>
+
+      <div class="auth-role-tabs" role="tablist">
+        <a href="{{ url_for('auth.login', role_tab='worker') }}" class="auth-role-tab {% if active_role == 'WORKER' %}active{% endif %}" data-i18n="auth_worker_role">
+          {{ t.auth_worker_role }}
+        </a>
+        <a href="{{ url_for('auth.login', role_tab='employer') }}" class="auth-role-tab {% if active_role == 'EMPLOYER' %}active{% endif %}" data-i18n="auth_employer_role">
+          {{ t.auth_employer_role }}
+        </a>
+      </div>
+
+      <form method="post" action="{{ url_for('auth.login', role_tab=active_role.lower()) }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="role" value="{{ active_role }}">
+
+        <div class="form-field">
+          <label for="mobile" data-i18n="auth_mobile">{{ t.auth_mobile }}</label>
+          <input type="tel" id="mobile" name="mobile" class="form-control" value="{{ form_data.mobile }}" placeholder="e.g. 9845011101" required autocomplete="tel">
+        </div>
+
+        <div class="form-field">
+          <label for="login_password" data-i18n="auth_password">{{ t.auth_password }}</label>
+          <div class="password-wrap">
+            <input type="password" id="login_password" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="password-toggle" data-toggle-password="login_password">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn {% if active_role == 'WORKER' %}btn-secondary{% else %}btn-primary{% endif %} btn-lg btn-block" data-i18n="auth_login_btn">
+          {{ t.auth_login_btn }}
+        </button>
+      </form>
+
+      <div style="margin-top:1.25rem; padding:0.85rem 1rem; border-radius:var(--radius-sm); background:var(--color-bg); border:1px solid var(--color-border); font-size:0.82rem; color:var(--color-text-secondary);">
+        <strong>Demo Credentials:</strong>
+        {% if active_role == 'WORKER' %}
+          Worker mobile <code>9845011101</code> • Password <code>Pass@123</code>
+        {% else %}
+          Employer mobile <code>9880022201</code> • Password <code>Pass@123</code>
+        {% endif %}
+      </div>
+
+      <p style="margin:1.25rem 0 0; text-align:center; font-size:0.9rem; color:var(--color-text-secondary);">
+        <span data-i18n="auth_no_account">{{ t.auth_no_account }}</span>
+        {% if active_role == 'WORKER' %}
+          <a href="{{ url_for('auth.register_worker') }}" style="color:var(--color-primary); font-weight:700;" data-i18n="hero_cta_worker_reg">{{ t.hero_cta_worker_reg }}</a>
+        {% else %}
+          <a href="{{ url_for('auth.register_employer') }}" style="color:var(--color-primary); font-weight:700;" data-i18n="hero_cta_emp_reg">{{ t.hero_cta_emp_reg }}</a>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

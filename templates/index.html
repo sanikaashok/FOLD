@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+{% block title %}KaamSetu — Find Work Near You. Find Workers You Can Trust.{% endblock %}
+
+{% block content %}
+<!-- 6. HERO SECTION -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="hero-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span data-i18n="hero_badge">{{ t.hero_badge }}</span>
+      </span>
+
+      <h1 class="hero-title" data-i18n="hero_title">{{ t.hero_title }}</h1>
+      <p class="hero-subtitle" data-i18n="hero_subtitle">{{ t.hero_subtitle }}</p>
+
+      <div class="hero-cta-row">
+        <a href="{{ url_for('portal.find_jobs') }}" class="btn btn-primary btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span data-i18n="hero_cta_jobs">{{ t.hero_cta_jobs }}</span>
+        </a>
+        <a href="{{ url_for('portal.find_workers') }}" class="btn btn-secondary btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span data-i18n="hero_cta_workers">{{ t.hero_cta_workers }}</span>
+        </a>
+      </div>
+
+      {% if not current_user %}
+      <div class="hero-role-links">
+        <a href="{{ url_for('auth.register_worker') }}" data-i18n="hero_cta_worker_reg">{{ t.hero_cta_worker_reg }}</a>
+        <a href="{{ url_for('auth.register_employer') }}" data-i18n="hero_cta_emp_reg">{{ t.hero_cta_emp_reg }}</a>
+      </div>
+      {% endif %}
+
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val" data-i18n="hero_stat_1_val">{{ t.hero_stat_1_val }}</div>
+          <div class="hero-stat-lbl" data-i18n="hero_stat_1_lbl">{{ t.hero_stat_1_lbl }}</div>
+        </div>
+        <div>
+          <div class="hero-stat-val" data-i18n="hero_stat_2_val">{{ t.hero_stat_2_val }}</div>
+          <div class="hero-stat-lbl" data-i18n="hero_stat_2_lbl">{{ t.hero_stat_2_lbl }}</div>
+        </div>
+        <div>
+          <div class="hero-stat-val" data-i18n="hero_stat_3_val">{{ t.hero_stat_3_val }}</div>
+          <div class="hero-stat-lbl" data-i18n="hero_stat_3_lbl">{{ t.hero_stat_3_lbl }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Trades Visual Showcase (Construction, Painting, Plumbing, Electrical) -->
+    <div class="hero-visual" aria-label="Skilled trades illustration">
+      <div class="hero-illustration-wrap">
+        <svg viewBox="0 0 460 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Local construction, painting, plumbing and electrical workers connected with neighbourhoods">
+          <rect width="460" height="280" rx="14" fill="#F7F9FC"/>
+          <!-- Neighbourhood Skyline -->
+          <rect x="28" y="138" width="94" height="114" rx="8" fill="#E2E8F0"/>
+          <rect x="44" y="158" width="20" height="20" rx="4" fill="#FFFFFF"/>
+          <rect x="78" y="158" width="20" height="20" rx="4" fill="#FFFFFF"/>
+          <rect x="44" y="192" width="20" height="20" rx="4" fill="#FFFFFF"/>
+          <rect x="78" y="192" width="20" height="20" rx="4" fill="#FFFFFF"/>
+
+          <rect x="134" y="84" width="128" height="168" rx="10" fill="#174A73"/>
+          <path d="M130 90L198 42L266 90" stroke="#16A6A1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="156" y="110" width="28" height="28" rx="5" fill="#EAF1F7"/>
+          <rect x="212" y="110" width="28" height="28" rx="5" fill="#EAF1F7"/>
+          <rect x="156" y="154" width="28" height="28" rx="5" fill="#EAF1F7"/>
+          <rect x="212" y="154" width="28" height="28" rx="5" fill="#EAF1F7"/>
+          <rect x="180" y="204" width="36" height="48" rx="5" fill="#16A6A1"/>
+
+          <!-- Trade Badges Inside Scene -->
+          <!-- Construction Hardhat Badge -->
+          <g transform="translate(284, 34)">
+            <rect width="150" height="48" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+            <circle cx="24" cy="24" r="14" fill="#FFF7ED"/>
+            <path d="M15 26h18M17 26a7 7 0 0 1 14 0" stroke="#EA580C" stroke-width="2" stroke-linecap="round"/>
+            <text x="46" y="21" fill="#0F2438" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Masonry</text>
+            <text x="46" y="36" fill="#16A34A" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700">₹900/day • Nearby</text>
+          </g>
+
+          <!-- Electrical Badge -->
+          <g transform="translate(284, 92)">
+            <rect width="150" height="48" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+            <circle cx="24" cy="24" r="14" fill="#EAF1F7"/>
+            <path d="M25 14l-7 11h6l-1 9 7-11h-6l1-9z" fill="#174A73"/>
+            <text x="46" y="21" fill="#0F2438" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Electrical</text>
+            <text x="46" y="36" fill="#16A34A" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700">₹950/day • Verified</text>
+          </g>
+
+          <!-- Plumbing Badge -->
+          <g transform="translate(284, 150)">
+            <rect width="150" height="48" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+            <circle cx="24" cy="24" r="14" fill="#E6F7F6"/>
+            <path d="M18 19l10 10M26 17a3 3 0 0 0-4 4l-4 4 2 2 4-4a3 3 0 0 0 4-4z" stroke="#118884" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="46" y="21" fill="#0F2438" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Plumbing</text>
+            <text x="46" y="36" fill="#16A34A" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700">₹800/day • Today</text>
+          </g>
+
+          <!-- Painting Badge -->
+          <g transform="translate(284, 208)">
+            <rect width="150" height="48" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+            <circle cx="24" cy="24" r="14" fill="#ECFDF5"/>
+            <rect x="16" y="16" width="14" height="6" rx="2" fill="#16A6A1"/>
+            <path d="M30 19h2v5l-8 2v5" stroke="#174A73" stroke-width="2" stroke-linecap="round"/>
+            <text x="46" y="21" fill="#0F2438" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Painting</text>
+            <text x="46" y="36" fill="#16A34A" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700">₹850/day • 4.9★</text>
+          </g>
+
+          <!-- Ground Line -->
+          <line x1="16" y1="252" x2="270" y2="252" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="hero-float-cards">
+        <div class="mini-card">
+          <div class="mini-card-icon teal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="mini-card-title">100% Direct Pay</div>
+            <div class="mini-card-meta">No agent or chowk cut</div>
+          </div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-card-icon navy">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="mini-card-title">Within 3–5 km</div>
+            <div class="mini-card-meta">Ward &amp; locality match</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. JOB SEARCH SECTION -->
+<section class="search-banner-wrap">
+  <div class="container">
+    <div class="search-card">
+      <h2 class="search-card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <span data-i18n="search_title">{{ t.search_title }}</span>
+      </h2>
+      <form action="{{ url_for('portal.find_jobs') }}" method="get" class="search-form-grid">
+        <div class="input-group">
+          <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+          </svg>
+          <input type="text" name="q" class="form-control" data-i18n-placeholder="search_skill_ph" placeholder="{{ t.search_skill_ph }}">
+        </div>
+
+        <div class="input-group">
+          <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+          <input type="text" name="location" class="form-control" data-i18n-placeholder="search_loc_ph" placeholder="{{ t.search_loc_ph }}">
+        </div>
+
+        <select name="skill" class="form-control" aria-label="Filter by skill">
+          <option value="" data-i18n="search_cat_all">{{ t.search_cat_all }}</option>
+          {% for cat in skills %}
+            <option value="{{ cat.slug }}">{{ cat.en }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary btn-lg" data-i18n="search_btn">{{ t.search_btn }}</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- 8. BROWSE JOBS BY SKILLS -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow" data-i18n="skills_eyebrow">{{ t.skills_eyebrow }}</span>
+      <h2 class="section-title" data-i18n="skills_title">{{ t.skills_title }}</h2>
+      <p class="section-subtitle" data-i18n="skills_subtitle">{{ t.skills_subtitle }}</p>
+    </div>
+
+    <div class="skills-grid">
+      {% for cat in skills %}
+      <a href="{{ url_for('portal.find_jobs', skill=cat.slug) }}" class="skill-card">
+        <div class="skill-icon-box">
+          {% if cat.icon == 'masonry' %}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="10" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="5" rx="1"/><rect x="3" y="16" width="18" height="5" rx="1"/></svg>
+          {% elif cat.icon == 'plumbing' %}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          {% elif cat.icon == 'electrical' %}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          {% elif cat.icon == 'painting' %}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 4H5a2 2 0 0 0-2 2v3h18V6a2 2 0 0 0-2-2Z"/><path d="M12 9v4"/><path d="M10 13h4v7a2 2 0 0 1-4 0v-7Z"/></svg>
+          {% elif cat.icon == 'carpentry' %}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>
+          {% elif cat.icon == 'helper' %}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          {% elif cat.icon == 'cleaning' %}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="m12 3 1.9 4.1L18 9l-4.1 1.9L12 15l-1.9-4.1L6 9l4.1-1.9L12 3Z"/></svg>
+          {% else %}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+          {% endif %}
+        </div>
+        <h3 class="skill-name" data-skill-en="{{ cat.en }}" data-skill-kn="{{ cat.kn }}">
+          {{ cat.kn if lang == 'kn' else cat.en }}
+        </h3>
+        <div class="skill-meta">
+          <span class="skill-wage">{{ cat.wage_range }}</span>
+          <span>{{ cat.open_count }} <span data-i18n="open_jobs_suffix">{{ t.open_jobs_suffix }}</span></span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 9. HOW IT WORKS SECTION -->
+<section class="section section-alt" id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow" data-i18n="how_eyebrow">{{ t.how_eyebrow }}</span>
+      <h2 class="section-title" data-i18n="how_title">{{ t.how_title }}</h2>
+      <p class="section-subtitle" data-i18n="how_subtitle">{{ t.how_subtitle }}</p>
+    </div>
+
+    <div style="text-align:center;">
+      <div class="tabs-pill" role="tablist">
+        <button type="button" class="tab-btn active" data-how-tab="workers" data-i18n="how_worker_tab">{{ t.how_worker_tab }}</button>
+        <button type="button" class="tab-btn" data-how-tab="employers" data-i18n="how_emp_tab">{{ t.how_emp_tab }}</button>
+      </div>
+    </div>
+
+    <div class="steps-grid" data-how-panel="workers">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3 data-i18n="how_w_1_t">{{ t.how_w_1_t }}</h3>
+        <p data-i18n="how_w_1_d">{{ t.how_w_1_d }}</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3 data-i18n="how_w_2_t">{{ t.how_w_2_t }}</h3>
+        <p data-i18n="how_w_2_d">{{ t.how_w_2_d }}</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3 data-i18n="how_w_3_t">{{ t.how_w_3_t }}</h3>
+        <p data-i18n="how_w_3_d">{{ t.how_w_3_d }}</p>
+      </div>
+    </div>
+
+    <div class="steps-grid" data-how-panel="employers" hidden>
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3 data-i18n="how_e_1_t">{{ t.how_e_1_t }}</h3>
+        <p data-i18n="how_e_1_d">{{ t.how_e_1_d }}</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3 data-i18n="how_e_2_t">{{ t.how_e_2_t }}</h3>
+        <p data-i18n="how_e_2_d">{{ t.how_e_2_d }}</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3 data-i18n="how_e_3_t">{{ t.how_e_3_t }}</h3>
+        <p data-i18n="how_e_3_d">{{ t.how_e_3_d }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. FEATURES AND BENEFITS -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow" data-i18n="feat_eyebrow">{{ t.feat_eyebrow }}</span>
+      <h2 class="section-title" data-i18n="feat_title">{{ t.feat_title }}</h2>
+      <p class="section-subtitle" data-i18n="feat_subtitle">{{ t.feat_subtitle }}</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <h3 data-i18n="feat_1_t">{{ t.feat_1_t }}</h3>
+        <p data-i18n="feat_1_d">{{ t.feat_1_d }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg></div>
+        <h3 data-i18n="feat_2_t">{{ t.feat_2_t }}</h3>
+        <p data-i18n="feat_2_d">{{ t.feat_2_d }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></div>
+        <h3 data-i18n="feat_3_t">{{ t.feat_3_t }}</h3>
+        <p data-i18n="feat_3_d">{{ t.feat_3_d }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3 data-i18n="feat_4_t">{{ t.feat_4_t }}</h3>
+        <p data-i18n="feat_4_d">{{ t.feat_4_d }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <h3 data-i18n="feat_5_t">{{ t.feat_5_t }}</h3>
+        <p data-i18n="feat_5_d">{{ t.feat_5_d }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></div>
+        <h3 data-i18n="feat_6_t">{{ t.feat_6_t }}</h3>
+        <p data-i18n="feat_6_d">{{ t.feat_6_d }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. WORKER BENEFITS & 12. EMPLOYER BENEFITS -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow" data-i18n="ben_eyebrow">{{ t.ben_eyebrow }}</span>
+      <h2 class="section-title" data-i18n="ben_title">{{ t.ben_title }}</h2>
+    </div>
+
+    <div class="benefits-grid">
+      <div class="benefit-panel worker">
+        <h3 data-i18n="ben_w_title">{{ t.ben_w_title }}</h3>
+        <p class="benefit-sub" data-i18n="ben_w_sub">{{ t.ben_w_sub }}</p>
+        <ul class="check-list">
+          <li>
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-i18n="ben_w_1">{{ t.ben_w_1 }}</span>
+          </li>
+          <li>
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-i18n="ben_w_2">{{ t.ben_w_2 }}</span>
+          </li>
+          <li>
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-i18n="ben_w_3">{{ t.ben_w_3 }}</span>
+          </li>
+          <li>
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-i18n="ben_w_4">{{ t.ben_w_4 }}</span>
+          </li>
+        </ul>
+        <a href="{{ url_for('auth.register_worker') }}" class="btn btn-secondary" data-i18n="ben_w_cta">{{ t.ben_w_cta }}</a>
+      </div>
+
+      <div class="benefit-panel employer">
+        <h3 data-i18n="ben_e_title">{{ t.ben_e_title }}</h3>
+        <p class="benefit-sub" data-i18n="ben_e_sub">{{ t.ben_e_sub }}</p>
+        <ul class="check-list">
+          <li>
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-i18n="ben_e_1">{{ t.ben_e_1 }}</span>
+          </li>
+          <li>
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-i18n="ben_e_2">{{ t.ben_e_2 }}</span>
+          </li>
+          <li>
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-i18n="ben_e_3">{{ t.ben_e_3 }}</span>
+          </li>
+          <li>
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-i18n="ben_e_4">{{ t.ben_e_4 }}</span>
+          </li>
+        </ul>
+        <a href="{{ url_for('auth.register_employer') }}" class="btn btn-primary" data-i18n="ben_e_cta">{{ t.ben_e_cta }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. TRUST AND SAFETY SECTION -->
+<section class="section">
+  <div class="container">
+    <div class="trust-box">
+      <div class="section-header" style="margin-bottom:0;">
+        <span class="eyebrow" data-i18n="trust_eyebrow">{{ t.trust_eyebrow }}</span>
+        <h2 class="section-title" data-i18n="trust_title">{{ t.trust_title }}</h2>
+        <p class="section-subtitle" data-i18n="trust_subtitle">{{ t.trust_subtitle }}</p>
+      </div>
+
+      <div class="trust-grid">
+        <div class="trust-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A6A1" stroke-width="2.2"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+          <h4 data-i18n="trust_1_t">{{ t.trust_1_t }}</h4>
+          <p data-i18n="trust_1_d">{{ t.trust_1_d }}</p>
+        </div>
+        <div class="trust-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A6A1" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/></svg>
+          <h4 data-i18n="trust_2_t">{{ t.trust_2_t }}</h4>
+          <p data-i18n="trust_2_d">{{ t.trust_2_d }}</p>
+        </div>
+        <div class="trust-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A6A1" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <h4 data-i18n="trust_3_t">{{ t.trust_3_t }}</h4>
+          <p data-i18n="trust_3_d">{{ t.trust_3_d }}</p>
+        </div>
+        <div class="trust-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A6A1" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <h4 data-i18n="trust_4_t">{{ t.trust_4_t }}</h4>
+          <p data-i18n="trust_4_d">{{ t.trust_4_d }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Employer Registration — KaamSetu{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="auth-card">
+      <div class="auth-role-tabs">
+        <a href="{{ url_for('auth.register_worker') }}" class="auth-role-tab" data-i18n="auth_worker_role">{{ t.auth_worker_role }}</a>
+        <a href="{{ url_for('auth.register_employer') }}" class="auth-role-tab active" data-i18n="auth_employer_role">{{ t.auth_employer_role }}</a>
+      </div>
+
+      <h1 style="margin:0 0 0.35rem; font-size:1.55rem;" data-i18n="auth_reg_emp_title">{{ t.auth_reg_emp_title }}</h1>
+      <p style="margin:0 0 1.5rem; color:var(--color-text-secondary); font-size:0.94rem;" data-i18n="auth_reg_emp_sub">{{ t.auth_reg_emp_sub }}</p>
+
+      <form method="post" action="{{ url_for('auth.register_employer') }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-field">
+          <label for="full_name" data-i18n="auth_fullname">{{ t.auth_fullname }}</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" value="{{ form_data.full_name }}" placeholder="e.g. Anand Kulkarni" required>
+        </div>
+
+        <div class="form-field">
+          <label for="mobile" data-i18n="auth_mobile">{{ t.auth_mobile }}</label>
+          <input type="tel" id="mobile" name="mobile" class="form-control" value="{{ form_data.mobile }}" placeholder="10-digit mobile number" required>
+        </div>
+
+        <div class="form-field">
+          <label for="employer_type" data-i18n="auth_employer_type">{{ t.auth_employer_type }}</label>
+          <select id="employer_type" name="employer_type" class="form-control" required>
+            {% for etype in employer_types %}
+              <option value="{{ etype }}" {% if form_data.employer_type == etype %}selected{% endif %}>{{ etype }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="company_name" data-i18n="auth_company">{{ t.auth_company }}</label>
+          <input type="text" id="company_name" name="company_name" class="form-control" value="{{ form_data.company_name }}" placeholder="e.g. Shetty Civil Works / Residence">
+        </div>
+
+        <div class="form-field">
+          <label for="location" data-i18n="auth_location">{{ t.auth_location }}</label>
+          <input type="text" id="location" name="location" class="form-control" value="{{ form_data.location }}" placeholder="e.g. Whitefield, Bengaluru" required>
+        </div>
+
+        <div class="form-field">
+          <label for="emp_password" data-i18n="auth_password">{{ t.auth_password }}</label>
+          <div class="password-wrap">
+            <input type="password" id="emp_password" name="password" class="form-control" placeholder="Minimum 6 characters" required>
+            <button type="button" class="password-toggle" data-toggle-password="emp_password">Show</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="confirm_password" data-i18n="auth_confirm_password">{{ t.auth_confirm_password }}</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" data-i18n="auth_create_btn">{{ t.auth_create_btn }}</button>
+      </form>
+
+      <p style="margin:1.25rem 0 0; text-align:center; font-size:0.9rem; color:var(--color-text-secondary);">
+        <span data-i18n="auth_have_account">{{ t.auth_have_account }}</span>
+        <a href="{{ url_for('auth.login', role_tab='employer') }}" style="color:var(--color-primary); font-weight:700;" data-i18n="nav_login">{{ t.nav_login }}</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

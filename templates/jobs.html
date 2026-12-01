@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Find Jobs — KaamSetu{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1 data-i18n="jobs_page_title">{{ t.jobs_page_title }}</h1>
+    <p>Transparent daily pay, clear location, skill matching, and direct employer connection with zero middlemen.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:var(--space-8);">
+  <div class="container">
+    <div class="panel-card" style="margin-bottom:var(--space-6);">
+      <form method="get" action="{{ url_for('portal.find_jobs') }}" class="search-form-grid" style="grid-template-columns:1.2fr 1fr 0.9fr 0.7fr auto;">
+        <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="Keyword (e.g. Painter, Wiring)">
+        <input type="text" name="location" class="form-control" value="{{ filters.location }}" placeholder="Locality or city">
+        <select name="skill" class="form-control">
+          <option value="">All Skills</option>
+          {% for cat in skills %}
+            <option value="{{ cat.slug }}" {% if filters.skill == cat.slug %}selected{% endif %}>{{ cat.en }}</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="min_wage" class="form-control" value="{{ filters.min_wage }}" placeholder="Min ₹/day" min="0">
+        <button type="submit" class="btn btn-primary">Filter</button>
+      </form>
+
+      {% if current_user and current_user.role == 'WORKER' %}
+      <div style="margin-top:var(--space-3); display:flex; align-items:center; gap:10px;">
+        <a href="{{ url_for('portal.find_jobs', matched='1' if not filters.matched else None) }}" class="btn btn-sm {% if filters.matched %}btn-secondary{% else %}btn-outline{% endif %}">
+          {% if filters.matched %}Showing Matched Skills (Show All){% else %}Filter by My Skills{% endif %}
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if jobs %}
+      <div class="cards-grid-2">
+        {% for job in jobs %}
+        <article class="job-card">
+          <div class="card-top-row">
+            <div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                <span class="badge badge-teal">{{ job.skill_category }}</span>
+                {% if job.id in matched_job_ids %}
+                  <span class="badge badge-success">Skill Match</span>
+                {% endif %}
+                {% if job.employer_verified %}
+                  <span class="badge badge-primary">Verified</span>
+                {% endif %}
+              </div>
+              <h2 style="margin:0.2rem 0; font-size:1.15rem;">
+                <a href="{{ url_for('portal.job_detail', job_id=job.id) }}" style="color:var(--color-text);">{{ job.title }}</a>
+              </h2>
+              <div style="font-size:0.86rem; color:var(--color-text-muted);">
+                {{ job.company_name or job.employer_name }} • {{ job.employer_type or 'Employer' }}
+              </div>
+            </div>
+            <div class="wage-pill">₹{{ job.daily_wage }}/day</div>
+          </div>
+
+          <p style="margin:0; color:var(--color-text-secondary); font-size:0.93rem;">{{ job.description }}</p>
+
+          {% if job.required_skills %}
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            {% for sk in job.required_skills.split(',') %}
+              {% if sk.strip() %}
+                <span class="badge badge-primary" style="font-weight:600;">{{ sk.strip() }}</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="meta-row">
+            <span class="meta-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              {{ job.location }}
+            </span>
+            <span class="meta-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              {{ job.duration }} • {{ job.work_date }}
+            </span>
+            <span class="meta-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              {{ job.workers_needed }} needed
+            </span>
+          </div>
+
+          <div style="margin-top:auto; padding-top:var(--space-3); border-top:1px solid var(--color-border); display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); flex-wrap:wrap;">
+            {% if current_user and current_user.role == 'WORKER' %}
+              {% if job.id in applied_job_ids %}
+                <span class="badge badge-success">Applied</span>
+                <div style="display:flex; gap:8px;">
+                  <a href="{{ url_for('portal.job_detail', job_id=job.id) }}" class="btn btn-outline btn-sm">Details</a>
+                  <a href="tel:{{ job.employer_mobile }}" class="btn btn-outline btn-sm">Call {{ job.employer_mobile }}</a>
+                </div>
+              {% else %}
+                <form method="post" action="{{ url_for('portal.apply_job', job_id=job.id) }}" style="display:flex; gap:8px; width:100%;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="text" name="note" class="form-control" style="height:38px; font-size:0.86rem;" placeholder="Optional note (e.g. Available today)">
+                  <button type="submit" class="btn btn-secondary btn-sm">Apply Now</button>
+                </form>
+              {% endif %}
+            {% elif current_user and current_user.role == 'EMPLOYER' %}
+              <a href="{{ url_for('portal.job_detail', job_id=job.id) }}" class="btn btn-outline btn-sm">View Details</a>
+              <a href="{{ url_for('portal.dashboard') }}" class="btn btn-outline btn-sm">Manage Your Jobs</a>
+            {% else %}
+              <a href="{{ url_for('portal.job_detail', job_id=job.id) }}" class="btn btn-outline btn-sm">View Details</a>
+              <a href="{{ url_for('auth.login', role_tab='worker') }}" class="btn btn-primary btn-sm">Worker Login to Apply</a>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3 style="margin-top:0;">No matching open jobs found</h3>
+        <p>Try clearing your location or skill filter to view all available daily-wage openings.</p>
+        <a href="{{ url_for('portal.find_jobs') }}" class="btn btn-outline">Reset Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

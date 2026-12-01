@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — KaamSetu{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-4);">
+    <div>
+      <span class="badge {% if current_user.role == 'WORKER' %}badge-teal{% else %}badge-primary{% endif %}" style="margin-bottom:6px;">
+        {{ current_user.role }} ACCOUNT
+      </span>
+      <h1>Welcome, {{ current_user.full_name }}</h1>
+      <p>{{ current_user.location }} • Mobile: {{ current_user.mobile }}</p>
+    </div>
+    <div style="display:flex; gap:var(--space-2); flex-wrap:wrap;">
+      <a href="{{ url_for('portal.payments') }}" class="btn btn-outline">Daily Wage &amp; Payments</a>
+      {% if current_user.role == 'WORKER' %}
+        <a href="{{ url_for('portal.find_jobs') }}" class="btn btn-secondary">Browse Open Jobs</a>
+      {% else %}
+        <a href="{{ url_for('portal.find_workers') }}" class="btn btn-primary">Browse Local Workers</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:var(--space-8);">
+  <div class="container">
+    <!-- Payment Snapshot Strip -->
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-box-label">Expected Total Wages</div>
+        <div class="stat-box-value">₹{{ payment_summary.total_expected }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Settled / Received</div>
+        <div class="stat-box-value" style="color:var(--color-success);">₹{{ payment_summary.total_received }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Remaining Balance</div>
+        <div class="stat-box-value" style="color:var(--color-warning);">₹{{ payment_summary.total_remaining }}</div>
+      </div>
+    </div>
+
+    {% if current_user.role == 'WORKER' %}
+      <div class="dashboard-grid">
+        <div class="panel-card">
+          <h2>Your Skill Profile</h2>
+          <form method="post" action="{{ url_for('portal.update_worker_profile') }}" enctype="multipart/form-data" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="photo-upload-box">
+              <div id="photoPreviewBox" class="photo-preview">
+                {% if profile and profile.photo_filename %}
+                  <img src="{{ url_for('static', filename='uploads/' ~ profile.photo_filename) }}" alt="{{ current_user.full_name }}">
+                {% else %}
+                  {{ current_user.full_name[:2].upper() }}
+                {% endif %}
+              </div>
+              <div>
+                <label for="profile_photo" style="font-size:0.84rem; font-weight:700;">Update Photo</label>
+                <input type="file" id="profile_photo" name="profile_photo" accept=".png,.jpg,.jpeg,.webp">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="w_loc">Location</label>
+              <input type="text" id="w_loc" name="location" class="form-control" value="{{ current_user.location }}" required>
+            </div>
+
+            <div class="form-field">
+              <label for="w_skill">Primary Skill</label>
+              <select id="w_skill" name="primary_skill" class="form-control">
+                {% for cat in skills %}
+                  <option value="{{ cat.slug }}" {% if profile and profile.primary_skill == cat.slug %}selected{% endif %}>{{ cat.en }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="w_skills_list">Detailed Skills</label>
+              <input type="text" id="w_skills_list" name="skills_list" class="form-control" value="{{ profile.skills_list if profile else '' }}">
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3);">
+              <div class="form-field">
+                <label for="w_wage">Daily Wage (₹)</label>
+                <input type="number" id="w_wage" name="daily_wage" class="form-control" value="{{ profile.daily_wage if profile else 750 }}" min="250" max="5000">
+              </div>
+              <div class="form-field">
+                <label for="w_exp">Experience (Yrs)</label>
+                <input type="number" id="w_exp" name="experience_years" class="form-control" value="{{ profile.experience_years if profile else 1 }}" min="0" max="50">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="w_avail">Availability</label>
+              <select id="w_avail" name="availability" class="form-control">
+                <option value="Available Today" {% if profile and profile.availability == 'Available Today' %}selected{% endif %}>Available Today</option>
+                <option value="Available Tomorrow" {% if profile and profile.availability == 'Available Tomorrow' %}selected{% endif %}>Available Tomorrow</option>
+                <option value="Busy This Week" {% if profile and profile.availability == 'Busy This Week' %}selected{% endif %}>Busy This Week</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="w_bio">Short Bio</label>
+              <textarea id="w_bio" name="bio" class="form-control" placeholder="Describe your tools, experience, or areas you serve">{{ profile.bio if profile else '' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Save Profile</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h2>Your Job Applications ({{ applications|length }})</h2>
+          {% if applications %}
+            <div class="form-stack">
+              {% for app in applications %}
+              <div class="job-card" style="padding:var(--space-4);">
+                <div class="card-top-row">
+                  <div>
+                    <span class="badge badge-teal">{{ app.skill_category }}</span>
+                    <h3 style="margin:0.35rem 0 0.15rem; font-size:1.05rem;">{{ app.title }}</h3>
+                    <div style="font-size:0.85rem; color:var(--color-text-muted);">{{ app.employer_name }} • {{ app.location }} • ₹{{ app.daily_wage }}/day</div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                    <span class="badge {% if app.status == 'HIRED' %}badge-success{% elif app.status == 'SHORTLISTED' %}badge-primary{% elif app.status == 'DECLINED' %}badge-warning{% else %}badge-teal{% endif %}">
+                      {{ app.status }}
+                    </span>
+                    {% if app.payment_status %}
+                      <span class="badge {% if app.payment_status == 'PAID' %}badge-success{% elif app.payment_status == 'PARTIAL' %}badge-primary{% else %}badge-warning{% endif %}">
+                        Payment: {{ app.payment_status }}
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+                {% if app.note %}
+                  <div style="font-size:0.86rem; color:var(--color-text-secondary);">Note: {{ app.note }}</div>
+                {% endif %}
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <a href="{{ url_for('portal.application_messages', app_id=app.id) }}" class="btn btn-outline btn-sm">Messages</a>
+                  <a href="tel:{{ app.employer_mobile }}" class="btn btn-outline btn-sm">Call {{ app.employer_mobile }}</a>
+                  {% if app.payment_status %}
+                    <a href="{{ url_for('portal.payments') }}" class="btn btn-secondary btn-sm">View Wage Record</a>
+                  {% endif %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <p>You haven't applied to any jobs yet.</p>
+              <a href="{{ url_for('portal.find_jobs') }}" class="btn btn-secondary">Find Jobs Nearby</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    {% else %}
+      <div class="dashboard-grid">
+        <div class="panel-card">
+          <h2>Post a Daily-Wage Job</h2>
+          <p style="font-size:0.88rem; color:var(--color-text-secondary); margin-top:-0.4rem;">
+            {{ profile.employer_type if profile else 'Employer' }}{% if profile and profile.company_name %} • {{ profile.company_name }}{% endif %}
+          </p>
+          <form method="post" action="{{ url_for('portal.create_job') }}" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-field">
+              <label for="j_title">Job Title</label>
+              <input type="text" id="j_title" name="title" class="form-control" placeholder="e.g. 2BHK Exterior Wall Painting" required>
+            </div>
+
+            <div class="form-field">
+              <label for="j_skill">Primary Skill Category</label>
+              <select id="j_skill" name="skill_category" class="form-control">
+                {% for cat in skills %}
+                  <option value="{{ cat.slug }}">{{ cat.en }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Required Skills (Multi-Select)</label>
+              <div class="skill-chips">
+                {% for cat in skills %}
+                <label class="skill-chip">
+                  <input type="checkbox" name="required_skills" value="{{ cat.slug }}">
+                  <span>{{ cat.en }}</span>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="j_loc">Work Location</label>
+              <input type="text" id="j_loc" name="location" class="form-control" value="{{ current_user.location }}" required>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3);">
+              <div class="form-field">
+                <label for="j_wage">Daily Wage (₹)</label>
+                <input type="number" id="j_wage" name="daily_wage" class="form-control" value="850" min="250" max="10000" required>
+              </div>
+              <div class="form-field">
+                <label for="j_workers">Workers Needed</label>
+                <input type="number" id="j_workers" name="workers_needed" class="form-control" value="1" min="1" max="100" required>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3);">
+              <div class="form-field">
+                <label for="j_dur">Duration</label>
+                <input type="text" id="j_dur" name="duration" class="form-control" value="2 Days" placeholder="e.g. 1 Day, 3 Days">
+              </div>
+              <div class="form-field">
+                <label for="j_date">Start Date</label>
+                <input type="text" id="j_date" name="work_date" class="form-control" value="Immediate" placeholder="e.g. Immediate, Tomorrow">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="j_shift">Shift Timing</label>
+              <select id="j_shift" name="shift_timing" class="form-control">
+                {% for sh in shifts %}
+                  <option value="{{ sh }}">{{ sh }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="j_desc">Job Description</label>
+              <textarea id="j_desc" name="description" class="form-control" placeholder="Describe work scope, timing, and tools provided" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Publish Job</button>
+          </form>
+        </div>
+
+        <div class="form-stack">
+          <div class="panel-card">
+            <h2>Your Posted Jobs ({{ posted_jobs|length }})</h2>
+            {% if posted_jobs %}
+              <div class="form-stack">
+                {% for job in posted_jobs %}
+                <div class="job-card" style="padding:var(--space-4);">
+                  <div class="card-top-row">
+                    <div>
+                      <span class="badge {% if job.status == 'OPEN' %}badge-success{% else %}badge-warning{% endif %}">{{ job.status }}</span>
+                      <h3 style="margin:0.35rem 0 0.15rem; font-size:1.05rem;">
+                        <a href="{{ url_for('portal.job_detail', job_id=job.id) }}">{{ job.title }}</a>
+                      </h3>
+                      <div style="font-size:0.85rem; color:var(--color-text-muted);">
+                        {{ job.required_skills or job.skill_category }} • {{ job.location }} • ₹{{ job.daily_wage }}/day • {{ job.applicant_count }} applicant(s)
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="{{ url_for('portal.edit_job', job_id=job.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                    <form method="post" action="{{ url_for('portal.toggle_job_status', job_id=job.id) }}" style="display:inline;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-outline btn-sm">
+                        {{ 'Close Job' if job.status == 'OPEN' else 'Reopen Job' }}
+                      </button>
+                    </form>
+                    <form method="post" action="{{ url_for('portal.delete_job', job_id=job.id) }}" style="display:inline;" onsubmit="return confirm('Delete this job posting?');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p style="color:var(--color-text-secondary); margin-bottom:0;">No jobs posted yet. Use the form on the left to post your first requirement.</p>
+            {% endif %}
+          </div>
+
+          <div class="panel-card">
+            <h2>Worker Applications ({{ applicants|length }})</h2>
+            {% if applicants %}
+              <div class="form-stack">
+                {% for app in applicants %}
+                <div class="worker-card" style="padding:var(--space-4);">
+                  <div class="card-top-row">
+                    <div>
+                      <strong>{{ app.worker_name }}</strong> ({{ app.primary_skill or 'Worker' }})
+                      <div style="font-size:0.84rem; color:var(--color-text-muted);">
+                        For: {{ app.job_title }} • {{ app.worker_location }} • Expected ₹{{ app.expected_wage }}/day
+                      </div>
+                      {% if app.note %}
+                        <div style="font-size:0.84rem; color:var(--color-text-secondary); margin-top:4px;">"{{ app.note }}"</div>
+                      {% endif %}
+                    </div>
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                      <span class="badge badge-primary">{{ app.status }}</span>
+                      {% if app.payment_status %}
+                        <span class="badge badge-teal">Wage: {{ app.payment_status }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <a href="tel:{{ app.worker_mobile }}" class="btn btn-outline btn-sm">Call {{ app.worker_mobile }}</a>
+                    <a href="{{ url_for('portal.application_messages', app_id=app.id) }}" class="btn btn-outline btn-sm">Messages</a>
+                    <form method="post" action="{{ url_for('portal.update_application_status', app_id=app.id) }}" style="display:inline;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="status" value="SHORTLISTED">
+                      <button type="submit" class="btn btn-outline btn-sm">Shortlist</button>
+                    </form>
+                    <form method="post" action="{{ url_for('portal.update_application_status', app_id=app.id) }}" style="display:inline;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="status" value="HIRED">
+                      <button type="submit" class="btn btn-secondary btn-sm">Hire</button>
+                    </form>
+                    {% if app.payment_id %}
+                      <a href="{{ url_for('portal.payments') }}" class="btn btn-primary btn-sm">Manage Payment</a>
+                    {% endif %}
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p style="color:var(--color-text-secondary); margin-bottom:0;">Applications from local workers will appear here.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

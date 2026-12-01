@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Daily Wage &amp; Payment Management — KaamSetu{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-4);">
+    <div>
+      <span class="badge {% if current_user.role == 'WORKER' %}badge-teal{% else %}badge-primary{% endif %}" style="margin-bottom:6px;">
+        {{ current_user.role }} LEDGER
+      </span>
+      <h1 data-i18n="payments_page_title">{{ t.payments_page_title }}</h1>
+      <p data-i18n="payments_page_sub">{{ t.payments_page_sub }}</p>
+    </div>
+    <a href="{{ url_for('portal.dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+  </div>
+</section>
+
+<section class="section" style="padding-top:var(--space-8);">
+  <div class="container">
+    <!-- Summary Totals -->
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-box-label" data-i18n="pay_expected_total">{{ t.pay_expected_total }}</div>
+        <div class="stat-box-value">₹{{ summary.total_expected }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label" data-i18n="pay_received">{{ t.pay_received }}</div>
+        <div class="stat-box-value" style="color:var(--color-success);">₹{{ summary.total_received }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label" data-i18n="pay_remaining">{{ t.pay_remaining }}</div>
+        <div class="stat-box-value" style="color:var(--color-warning);">₹{{ summary.total_remaining }}</div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div style="display:flex; gap:var(--space-2); flex-wrap:wrap; margin-bottom:var(--space-6);">
+      <a href="{{ url_for('portal.payments') }}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline{% endif %}">All Records</a>
+      <a href="{{ url_for('portal.payments', status='PENDING') }}" class="btn btn-sm {% if status_filter == 'PENDING' %}btn-primary{% else %}btn-outline{% endif %}">Pending</a>
+      <a href="{{ url_for('portal.payments', status='PARTIAL') }}" class="btn btn-sm {% if status_filter == 'PARTIAL' %}btn-primary{% else %}btn-outline{% endif %}">Partial</a>
+      <a href="{{ url_for('portal.payments', status='PAID') }}" class="btn btn-sm {% if status_filter == 'PAID' %}btn-primary{% else %}btn-outline{% endif %}">Paid</a>
+    </div>
+
+    {% if records %}
+      <div class="form-stack">
+        {% for rec in records %}
+        <article class="payment-card">
+          <div class="card-top-row">
+            <div>
+              <span class="badge badge-teal">{{ rec.skill_category }}</span>
+              <h2 style="margin:0.45rem 0 0.2rem; font-size:1.15rem;">{{ rec.job_title }}</h2>
+              <div style="font-size:0.88rem; color:var(--color-text-secondary);">
+                {% if current_user.role == 'WORKER' %}
+                  Employer: <strong>{{ rec.company_name or rec.counterparty_name }}</strong>
+                {% else %}
+                  Worker: <strong>{{ rec.counterparty_name }}</strong> ({{ rec.primary_skill or 'Worker' }})
+                {% endif %}
+                • {{ rec.job_location }} • <a href="tel:{{ rec.counterparty_mobile }}" style="color:var(--color-primary); font-weight:700;">{{ rec.counterparty_mobile }}</a>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge {% if rec.payment_status == 'PAID' %}badge-success{% elif rec.payment_status == 'PARTIAL' %}badge-primary{% else %}badge-warning{% endif %}" data-i18n-status="{{ rec.payment_status }}">
+                {{ rec.payment_status }}
+              </span>
+              <a href="{{ url_for('portal.application_messages', app_id=rec.application_id) }}" class="btn btn-outline btn-sm">Messages</a>
+            </div>
+          </div>
+
+          <div class="payment-metrics">
+            <div class="metric-tile">
+              <div class="metric-label" data-i18n="pay_agreed_wage">{{ t.pay_agreed_wage }}</div>
+              <div class="metric-value">₹{{ rec.agreed_daily_wage }}/day</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label" data-i18n="pay_working_days">{{ t.pay_working_days }}</div>
+              <div class="metric-value">{{ rec.working_days }} day(s)</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label" data-i18n="pay_expected_total">{{ t.pay_expected_total }}</div>
+              <div class="metric-value">₹{{ rec.expected_total }}</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label" data-i18n="pay_received">{{ t.pay_received }}</div>
+              <div class="metric-value success">₹{{ rec.amount_received }}</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label" data-i18n="pay_remaining">{{ t.pay_remaining }}</div>
+              <div class="metric-value {% if rec.remaining_amount > 0 %}warning{% else %}success{% endif %}">₹{{ rec.remaining_amount }}</div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.86rem; color:var(--color-text-secondary);">
+            <span>Mode: <strong>{{ rec.payment_mode }}</strong>{% if rec.notes %} • {{ rec.notes }}{% endif %}</span>
+            <span>Updated: {{ rec.updated_at }}</span>
+          </div>
+
+          {% if current_user.role == 'EMPLOYER' %}
+          <form method="post" action="{{ url_for('portal.update_payment', payment_id=rec.id) }}" style="padding-top:var(--space-4); border-top:1px solid var(--color-border);">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--space-3); margin-bottom:var(--space-3);">
+              <div class="form-field">
+                <label for="wage_{{ rec.id }}">Agreed Daily Wage (₹)</label>
+                <input type="number" id="wage_{{ rec.id }}" name="agreed_daily_wage" class="form-control" value="{{ rec.agreed_daily_wage }}" min="100" max="25000" required>
+              </div>
+              <div class="form-field">
+                <label for="days_{{ rec.id }}">Working Days</label>
+                <input type="number" id="days_{{ rec.id }}" name="working_days" class="form-control" value="{{ rec.working_days }}" min="1" max="180" required>
+              </div>
+              <div class="form-field">
+                <label for="paid_{{ rec.id }}">Amount Received / Paid (₹)</label>
+                <input type="number" id="paid_{{ rec.id }}" name="amount_received" class="form-control" value="{{ rec.amount_received }}" min="0" required>
+              </div>
+              <div class="form-field">
+                <label for="mode_{{ rec.id }}">Payment Mode</label>
+                <select id="mode_{{ rec.id }}" name="payment_mode" class="form-control">
+                  {% for mode in payment_modes %}
+                    <option value="{{ mode }}" {% if rec.payment_mode == mode %}selected{% endif %}>{{ mode }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; gap:var(--space-3); flex-wrap:wrap; align-items:center;">
+              <input type="text" name="notes" class="form-control" style="flex:1; min-width:220px;" value="{{ rec.notes }}" placeholder="Optional payment note (e.g. UPI ref or day settlement)">
+              <button type="submit" class="btn btn-primary">Save Payment Record</button>
+            </div>
+          </form>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3 style="margin-top:0;">No payment records yet</h3>
+        {% if current_user.role == 'WORKER' %}
+          <p>Once an employer marks your application as Hired, your agreed daily wage, working days, and payment status will appear here.</p>
+          <a href="{{ url_for('portal.find_jobs') }}" class="btn btn-secondary">Browse Open Jobs</a>
+        {% else %}
+          <p>Hire a worker from your Dashboard applications to initialize and track their daily-wage payment record here.</p>
+          <a href="{{ url_for('portal.dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
